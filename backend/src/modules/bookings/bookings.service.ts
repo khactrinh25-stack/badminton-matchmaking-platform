@@ -275,6 +275,7 @@ export class BookingsService {
         cancelled_at: b.cancelled_at,
         created_at: b.created_at,
         qr_payload: isConfirmedOrCheckedIn ? b.id : null,
+        is_phone_unlocked: canSeeHostPhone,
         session: {
           id: b.session.id,
           title: b.session.title,

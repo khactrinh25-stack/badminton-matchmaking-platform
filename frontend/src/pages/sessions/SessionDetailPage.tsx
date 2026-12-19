@@ -208,7 +208,10 @@ export function SessionDetailPage() {
                   Trình độ: {getSkillLevelLabel(session.host.skill_level)}
                 </p>
               </div>
-              {session.is_phone_unlocked || isHost ? (
+              {(session.is_phone_unlocked ||
+                isHost ||
+                currentUser?.role === 'ADMIN') &&
+              !session.host.phone_number.includes('*') ? (
                 <a
                   href={`tel:${session.host.phone_number}`}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
@@ -242,8 +245,19 @@ export function SessionDetailPage() {
                   <li key={p.booking_id} className="flex items-center justify-between py-2 text-sm">
                     <div>
                       <p className="font-medium text-slate-800">{p.full_name}</p>
-                      <p className="text-xs text-slate-500">
-                        {getSkillLevelLabel(p.skill_level)} • {p.phone_number}
+                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span>{getSkillLevelLabel(p.skill_level)} •</span>
+                        {!p.phone_number.includes('*') ? (
+                          <a
+                            href={`tel:${p.phone_number}`}
+                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                          >
+                            <Phone className="h-3 w-3" />
+                            {p.phone_number}
+                          </a>
+                        ) : (
+                          <span>{p.phone_number}</span>
+                        )}
                       </p>
                     </div>
                     <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
