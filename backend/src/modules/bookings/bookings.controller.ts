@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -48,6 +50,22 @@ export class BookingsController {
     @Param('id', ParseUUIDPipe) bookingId: string,
   ) {
     return this.bookingsService.cancelBooking(userId, bookingId);
+  }
+
+  @Post(':id/check-in')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.USER)
+  @ApiBearerAuth()
+  @ApiParam({ name: 'id', description: 'ID của đơn đặt chỗ từ mã QR điểm danh' })
+  @ApiOperation({
+    summary: 'Host quét mã QR điểm danh hiện trường (FR-14)',
+  })
+  checkInBooking(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) bookingId: string,
+  ) {
+    return this.bookingsService.checkInBooking(userId, bookingId);
   }
 
   @Get('my-bookings')

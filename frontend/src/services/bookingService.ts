@@ -44,6 +44,14 @@ export interface CancelBookingResponse {
   refunded_amount: string;
 }
 
+export interface CheckInResponse {
+  message: string;
+  booking_id: string;
+  guest_name: string;
+  slots_count: number;
+  checked_in_at: string;
+}
+
 export interface MyBooking {
   id: string;
   session_id: string;
@@ -92,6 +100,13 @@ export const bookingService = {
   async cancelBooking(bookingId: string): Promise<CancelBookingResponse> {
     const response = await apiClient.post<CancelBookingResponse>(
       `/bookings/${bookingId}/cancel`,
+    );
+    return response.data;
+  },
+
+  async checkInBooking(bookingId: string): Promise<CheckInResponse> {
+    const response = await apiClient.post<CheckInResponse>(
+      `/bookings/${bookingId}/check-in`,
     );
     return response.data;
   },

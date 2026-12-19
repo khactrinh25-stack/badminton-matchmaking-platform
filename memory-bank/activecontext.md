@@ -6,7 +6,11 @@
 - **Lượt 1 Milestone 4 (`FR-08`, `NFR-05`) — Ẩn/hiện SĐT liên lạc đúng 30 phút trước giờ bắt đầu:**
   - Backend: `BookingsService.getMyBookings()` trả thêm trường `is_phone_unlocked` theo đúng điều kiện `CONFIRMED`/`CHECKED_IN` trong khung `[start_time - 30m, end_time]`. `SessionsService.getSessionDetail()` giữ nguyên logic che/mở khóa cho Host, Admin, chính chủ và Guest đã xác nhận.
   - Frontend: `MyBookingsPage.tsx` hiển thị SĐT Host dạng che hoặc nút gọi `<a href="tel:...">` khi `is_phone_unlocked === true`; `SessionDetailPage.tsx` bổ sung kiểm tra an toàn `!phone.includes('*')`, cho phép `ADMIN` mở khóa liên hệ Host, và render `<a href="tel:...">` cho SĐT người tham gia khi Backend trả về số thật.
-- Kiểm chứng: `npm run build` thành công ở cả `backend/` và `frontend/` (frontend chỉ còn cảnh báo chunk > 500 kB cũ). Không đụng schema/migration; không commit, push hay merge.
+- **Lượt 2 Milestone 4 (`FR-13`, `FR-14`, `NFR-04`) — Mã QR đặt chỗ của Guest & Host quét QR điểm danh bằng camera trực tiếp:**
+  - Backend: Bổ sung `POST /api/bookings/:id/check-in` (`BookingsController` + `BookingsService.checkInBooking`) bọc trong `prisma.$transaction` với `updateMany` claim chống quét trùng; chỉ cho phép Host của buổi đánh điểm danh đơn `CONFIRMED` trong khung `[start_time - 30 phút, end_time]`; trả đầy đủ mã lỗi `BOOKING_NOT_FOUND`, `BOOKING_NOT_HOST`, `ALREADY_CHECKED_IN`, `BOOKING_NOT_CHECKINABLE`, `CHECKIN_TOO_EARLY`, `CHECKIN_WINDOW_CLOSED`.
+  - Frontend: Cài đặt `html5-qrcode` trong `frontend/`; tạo `HostQrScannerModal.tsx` dùng trực tiếp lớp `Html5Qrcode` với `{ facingMode: 'environment' }` (tuyệt đối không dùng `scanFile()` hay input tải ảnh); tích hợp nút **"Quét QR điểm danh"** trên `HostManageSessionPage.tsx`; nâng cấp `MyBookingsPage.tsx` hiển thị rõ mã QR `qr_payload`, modal phóng to mã QR và trạng thái `CHECKED_IN` kèm thời gian điểm danh.
+- **Cải thiện điều hướng Mobile-First (`AppLayout.tsx`):** Bổ sung tab **Đã đặt** (`/bookings`) tách riêng với **Kèo tôi tạo** (`/sessions/host`) trên Desktop; trên Mobile (`< md`) tách header gọn (`Logo` + `Hồ sơ` + `Đăng xuất`) và thêm **Bottom Navigation Bar** cố định đáy gồm 5 nút 1 chạm (`Tìm sân`, `Đã đặt`, `Tạo kèo`, `Quản lý`, `Ví`) có `env(safe-area-inset-bottom)` và padding đáy `pb-24` cho `<main>`.
+- Kiểm chứng: `npm run build` thành công ở cả `backend/` và `frontend/` (`BACKEND_EXIT=0 FRONTEND_EXIT=0`, frontend chỉ còn cảnh báo chunk > 500 kB cũ). Không đụng schema/migration; không commit, push hay merge.
 
 ## 1. Những Nội dung Đã Chốt & Hoàn thành
 - **Phân tích & Thiết kế Hệ thống Thông tin (Giai đoạn 1):**
@@ -35,7 +39,8 @@
 - **Lượt 2 (`FR-12`) — Backend:** `backend/src/app.module.ts` (đăng ký `WalletsModule`), `backend/src/modules/wallets/wallets.module.ts`, `wallets.controller.ts`, `wallets.service.ts`, `dto/create-withdrawal.dto.ts` (4 tệp mới).
 - **Lượt 2 (`FR-12`) — Frontend:** `frontend/src/services/walletService.ts`, `frontend/src/pages/wallet/WalletPage.tsx` (2 tệp mới), `frontend/src/App.tsx`, `frontend/src/components/layout/AppLayout.tsx` (thêm route `/wallet` và nav "Ví");
 - **Milestone 4 — Chuyển Goong Maps & `FR-08` / `NFR-05`:** `frontend/.env` (`VITE_MAP_PROVIDER=goong`), `backend/src/modules/bookings/bookings.service.ts` (thêm `is_phone_unlocked`), `frontend/src/services/bookingService.ts`, `frontend/src/pages/bookings/MyBookingsPage.tsx`, `frontend/src/pages/sessions/SessionDetailPage.tsx`.
-- **Memory Bank:** `memory-bank/progress.md` (đánh dấu `[x]` dòng `FR-08`/`NFR-05`), `memory-bank/activeContext.md` (trạng thái mới nhất).
+- **Milestone 4 — `FR-13` / `FR-14` / `NFR-04` (QR Check-in) & Mobile Nav:** `backend/src/modules/bookings/bookings.service.ts`, `backend/src/modules/bookings/bookings.controller.ts`, `frontend/package.json` & `frontend/package-lock.json` (`html5-qrcode`), `frontend/src/services/bookingService.ts`, `frontend/src/components/booking/HostQrScannerModal.tsx` (mới), `frontend/src/pages/bookings/MyBookingsPage.tsx`, `frontend/src/pages/sessions/HostManageSessionPage.tsx`, `frontend/src/components/layout/AppLayout.tsx`.
+- **Memory Bank:** `memory-bank/progress.md` (đánh dấu `[x]` dòng `FR-08`/`NFR-05` và `FR-13`/`FR-14`/`NFR-04`), `memory-bank/activeContext.md` (trạng thái mới nhất).
 
 ## 4. Trọng tâm Công việc Tiếp theo (Next Steps)
 1. ~~Backend: Logic đặt vị trí bọc trong `prisma.$transaction` chống Race Condition + Cronjob hủy đơn `PENDING_PAYMENT` quá 10 phút~~ *(Đã hoàn thành)*.

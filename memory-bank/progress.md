@@ -30,6 +30,6 @@
 
 ## Giai đoạn 5: Nghiệp vụ 2 — Điểm danh QR, Báo cáo Hiện trường & Phân xử SOP (Milestone 4)
 - [x] Backend + Frontend: Logic ẩn/hiện SĐT liên lạc (`<a href="tel:...">`) đúng 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`). *(Đã hoàn thành trên nhánh `feat/phone-visibility-and-goong-map`; đồng thời chuyển `VITE_MAP_PROVIDER=goong` trong `frontend/.env`.)*
-- [ ] Frontend + Backend: Hiển thị mã QR đặt chỗ của Guest (`FR-13`) và màn hình Host quét QR bằng luồng camera trực tiếp trên `html5-qrcode` (`FR-14`, `NFR-04`).
+- [x] Frontend + Backend: Hiển thị mã QR đặt chỗ của Guest (`FR-13`) và màn hình Host quét QR bằng luồng camera trực tiếp trên `html5-qrcode` (`FR-14`, `NFR-04`). *(Đã hoàn thành trên nhánh `feat/phone-visibility-and-goong-map`; `npm run build` xanh cả `backend/` và `frontend/`.)*
 - [ ] Frontend + Backend: Chức năng gửi Báo cáo sự cố hiện trường & Phản hồi đối chứng thu thập đồng thời GPS + Server Timestamp + Ảnh chụp camera sau (`capture="environment"`) đẩy lên Cloudinary (`FR-15`).
 - [ ] Backend + Frontend (Admin): Trang quản trị phân xử tranh chấp theo 3 phán quyết SOP (`FR-16`), cộng gậy phạt Strike & khóa tài khoản 14 ngày (`FR-19`), duyệt rút tiền (`FR-17`) và Cronjob giải ngân tự động (`FR-18`).

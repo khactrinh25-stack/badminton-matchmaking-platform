@@ -446,6 +446,109 @@ export class BookingsService {
   }
 
   /**
+   * POST /api/bookings/:id/check-in — FR-14
+   * Host quét mã QR điểm danh hiện trường cho đơn đặt chỗ
+   */
+  async checkInBooking(hostId: string, bookingId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: {
+          session: {
+            select: {
+              id: true,
+              host_id: true,
+              title: true,
+              start_time: true,
+              end_time: true,
+            },
+          },
+          guest: {
+            select: {
+              id: true,
+              full_name: true,
+            },
+          },
+        },
+      });
+
+      if (!booking) {
+        throw new NotFoundException({
+          errorCode: 'BOOKING_NOT_FOUND',
+          message: 'Không tìm thấy đơn đặt chỗ từ mã QR này.',
+        });
+      }
+
+      if (booking.session.host_id !== hostId) {
+        throw new ForbiddenException({
+          errorCode: 'BOOKING_NOT_HOST',
+          message: 'Bạn không phải chủ kèo của buổi đánh chứa đơn đặt chỗ này.',
+        });
+      }
+
+      if (booking.status === BookingStatus.CHECKED_IN) {
+        throw new ConflictException({
+          errorCode: 'ALREADY_CHECKED_IN',
+          message: `Đơn đặt chỗ của ${booking.guest.full_name} đã được điểm danh trước đó.`,
+        });
+      }
+
+      if (booking.status !== BookingStatus.CONFIRMED) {
+        throw new ConflictException({
+          errorCode: 'BOOKING_NOT_CHECKINABLE',
+          message: 'Chỉ có thể điểm danh đơn đặt chỗ đã xác nhận thanh toán.',
+        });
+      }
+
+      const now = new Date();
+      const checkInOpenAt = new Date(
+        booking.session.start_time.getTime() - 30 * 60 * 1000,
+      );
+
+      if (now < checkInOpenAt) {
+        throw new BadRequestException({
+          errorCode: 'CHECKIN_TOO_EARLY',
+          message:
+            'Chưa đến khung giờ điểm danh. Chỉ mở điểm danh 30 phút trước giờ bắt đầu.',
+        });
+      }
+
+      if (now > booking.session.end_time) {
+        throw new BadRequestException({
+          errorCode: 'CHECKIN_WINDOW_CLOSED',
+          message: 'Đã quá thời gian điểm danh của buổi đánh này.',
+        });
+      }
+
+      const claimed = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          status: BookingStatus.CONFIRMED,
+        },
+        data: {
+          status: BookingStatus.CHECKED_IN,
+          checked_in_at: now,
+        },
+      });
+
+      if (claimed.count !== 1) {
+        throw new ConflictException({
+          errorCode: 'ALREADY_CHECKED_IN',
+          message: 'Đơn đặt chỗ này đã được điểm danh hoặc thay đổi trạng thái.',
+        });
+      }
+
+      return {
+        message: 'Điểm danh thành công!',
+        booking_id: booking.id,
+        guest_name: booking.guest.full_name,
+        slots_count: booking.slots_count,
+        checked_in_at: now.toISOString(),
+      };
+    });
+  }
+
+  /**
    * NFR-01: Cronjob logic — Hủy đơn PENDING_PAYMENT quá 10 phút
    * Được gọi bởi JobsService mỗi phút
    */
