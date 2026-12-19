@@ -7,9 +7,11 @@ import {
   Clock,
   Loader2,
   MapPin,
+  QrCode,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { HostQrScannerModal } from '../../components/booking/HostQrScannerModal';
 import { extractApiErrorMessage } from '../../services/api';
 import {
   sessionService,
@@ -47,6 +49,9 @@ function formatCurrencyVnd(value: string): string {
 export function HostManageSessionPage() {
   const queryClient = useQueryClient();
   const [now, setNow] = useState(() => Date.now());
+  const [scannerSession, setScannerSession] = useState<HostedSession | null>(
+    null,
+  );
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000);
@@ -213,6 +218,16 @@ export function HostManageSessionPage() {
                   Chính sách hủy: {CANCEL_POLICY_META[session.cancel_policy].label}
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
+                  {(session.status === 'OPEN' || session.status === 'FULL') && (
+                    <button
+                      type="button"
+                      onClick={() => setScannerSession(session)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                    >
+                      <QrCode className="h-4 w-4" />
+                      Quét QR điểm danh
+                    </button>
+                  )}
                   <Link
                     to={`/sessions/${session.id}`}
                     className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -238,6 +253,12 @@ export function HostManageSessionPage() {
           );
         })}
       </div>
+
+      <HostQrScannerModal
+        isOpen={scannerSession !== null}
+        sessionTitle={scannerSession?.title}
+        onClose={() => setScannerSession(null)}
+      />
     </div>
   );
 }
