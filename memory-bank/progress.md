@@ -29,7 +29,7 @@
 - [x] Backend + Frontend: Chức năng Host hủy buổi đánh trước 2 tiếng khi chưa đủ người tối thiểu (`FR-07`) và Quản lý số dư / Yêu cầu rút tiền (`FR-12`). *(Hoàn thành Lượt 1 + Lượt 2 trên nhánh `feat/host-cancel-wallet-withdrawal`; đã kiểm thử thực tế đạt 100%, chờ commit.)*
 
 ## Giai đoạn 5: Nghiệp vụ 2 — Điểm danh QR, Báo cáo Hiện trường & Phân xử SOP (Milestone 4)
-- [ ] Backend + Frontend: Logic ẩn/hiện SĐT liên lạc (`<a href="tel:...">`) đúng 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`).
+- [x] Backend + Frontend: Logic ẩn/hiện SĐT liên lạc (`<a href="tel:...">`) đúng 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`). *(Đã hoàn thành trên nhánh `feat/phone-visibility-and-goong-map`; đồng thời chuyển `VITE_MAP_PROVIDER=goong` trong `frontend/.env`.)*
 - [ ] Frontend + Backend: Hiển thị mã QR đặt chỗ của Guest (`FR-13`) và màn hình Host quét QR bằng luồng camera trực tiếp trên `html5-qrcode` (`FR-14`, `NFR-04`).
 - [ ] Frontend + Backend: Chức năng gửi Báo cáo sự cố hiện trường & Phản hồi đối chứng thu thập đồng thời GPS + Server Timestamp + Ảnh chụp camera sau (`capture="environment"`) đẩy lên Cloudinary (`FR-15`).
 - [ ] Backend + Frontend (Admin): Trang quản trị phân xử tranh chấp theo 3 phán quyết SOP (`FR-16`), cộng gậy phạt Strike & khóa tài khoản 14 ngày (`FR-19`), duyệt rút tiền (`FR-17`) và Cronjob giải ngân tự động (`FR-18`).

@@ -1,9 +1,11 @@
 # ACTIVE CONTEXT — Trạng thái Làm việc Hiện tại
 
-**Cập nhật lần cuối:** 2026-11-27
-**Giai đoạn hiện tại:** Hoàn thành **Milestone 3** trên nhánh `feat/host-cancel-wallet-withdrawal` (chưa commit, đã kiểm thử thực tế đạt 100%, chờ commit & push):
-- **Lượt 1 (`FR-07`) — Host hủy buổi đánh:** `POST /api/sessions/:id/cancel` kiểm tra cách giờ bắt đầu `>= 2h` và `booked_slots < min_players`, chuyển `Session` sang `CANCELLED`, hoàn 100% cho Guest với `BOOKING_REFUND` trong `prisma.$transaction`; Frontend có `HostManageSessionPage.tsx` tại `/sessions/host` kèm xác nhận và invalidate query liên quan.
-- **Lượt 2 (`FR-12`) — Quản lý số dư / Rút tiền:** `GET /api/wallets/summary` và `POST /api/wallets/withdrawals` theo đúng hợp đồng; Frontend có route `/wallet` và mục điều hướng "Ví".
+**Cập nhật lần cuối:** 2026-12-19
+**Giai đoạn hiện tại:** Đang triển khai **Milestone 4** trên nhánh `feat/phone-visibility-and-goong-map` (chưa commit):
+- **Chuyển nhà cung cấp bản đồ sang Goong Maps:** Đã cập nhật `VITE_MAP_PROVIDER=goong` trong `frontend/.env` (giữ nguyên `VITE_GOONG_API_KEY` do người dùng cấu hình). `CustomMapView.tsx` đã có sẵn luồng `AutoComplete`, `Place/Detail` và `Geocode` của Goong.
+- **Lượt 1 Milestone 4 (`FR-08`, `NFR-05`) — Ẩn/hiện SĐT liên lạc đúng 30 phút trước giờ bắt đầu:**
+  - Backend: `BookingsService.getMyBookings()` trả thêm trường `is_phone_unlocked` theo đúng điều kiện `CONFIRMED`/`CHECKED_IN` trong khung `[start_time - 30m, end_time]`. `SessionsService.getSessionDetail()` giữ nguyên logic che/mở khóa cho Host, Admin, chính chủ và Guest đã xác nhận.
+  - Frontend: `MyBookingsPage.tsx` hiển thị SĐT Host dạng che hoặc nút gọi `<a href="tel:...">` khi `is_phone_unlocked === true`; `SessionDetailPage.tsx` bổ sung kiểm tra an toàn `!phone.includes('*')`, cho phép `ADMIN` mở khóa liên hệ Host, và render `<a href="tel:...">` cho SĐT người tham gia khi Backend trả về số thật.
 - Kiểm chứng: `npm run build` thành công ở cả `backend/` và `frontend/` (frontend chỉ còn cảnh báo chunk > 500 kB cũ). Không đụng schema/migration; không commit, push hay merge.
 
 ## 1. Những Nội dung Đã Chốt & Hoàn thành
@@ -32,7 +34,8 @@
 - **Lượt 1 (`FR-07`):** `backend/src/modules/sessions/sessions.service.ts`, `backend/src/modules/sessions/sessions.controller.ts`, `frontend/src/services/sessionService.ts`, `frontend/src/pages/sessions/HostManageSessionPage.tsx`, `frontend/src/pages/sessions/SessionDetailPage.tsx`, `frontend/src/App.tsx`, `frontend/src/components/layout/AppLayout.tsx` (đều còn uncommitted trên nhánh hiện tại).
 - **Lượt 2 (`FR-12`) — Backend:** `backend/src/app.module.ts` (đăng ký `WalletsModule`), `backend/src/modules/wallets/wallets.module.ts`, `wallets.controller.ts`, `wallets.service.ts`, `dto/create-withdrawal.dto.ts` (4 tệp mới).
 - **Lượt 2 (`FR-12`) — Frontend:** `frontend/src/services/walletService.ts`, `frontend/src/pages/wallet/WalletPage.tsx` (2 tệp mới), `frontend/src/App.tsx`, `frontend/src/components/layout/AppLayout.tsx` (thêm route `/wallet` và nav "Ví");
-- **Memory Bank:** `memory-bank/progress.md` (đánh dấu `[x]` dòng FR-07/FR-12), `memory-bank/activecontext.md` (trạng thái mới nhất).
+- **Milestone 4 — Chuyển Goong Maps & `FR-08` / `NFR-05`:** `frontend/.env` (`VITE_MAP_PROVIDER=goong`), `backend/src/modules/bookings/bookings.service.ts` (thêm `is_phone_unlocked`), `frontend/src/services/bookingService.ts`, `frontend/src/pages/bookings/MyBookingsPage.tsx`, `frontend/src/pages/sessions/SessionDetailPage.tsx`.
+- **Memory Bank:** `memory-bank/progress.md` (đánh dấu `[x]` dòng `FR-08`/`NFR-05`), `memory-bank/activeContext.md` (trạng thái mới nhất).
 
 ## 4. Trọng tâm Công việc Tiếp theo (Next Steps)
 1. ~~Backend: Logic đặt vị trí bọc trong `prisma.$transaction` chống Race Condition + Cronjob hủy đơn `PENDING_PAYMENT` quá 10 phút~~ *(Đã hoàn thành)*.

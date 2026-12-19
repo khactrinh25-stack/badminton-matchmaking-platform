@@ -57,6 +57,7 @@ export interface MyBooking {
   cancelled_at: string | null;
   created_at: string;
   qr_payload: string | null;
+  is_phone_unlocked?: boolean;
   session: {
     id: string;
     title: string;
