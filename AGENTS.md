@@ -25,6 +25,9 @@
 ```text
 badminton-matchmaking/
 ├── AGENTS.md                        # File chỉ dẫn gốc cho AI Agent (đặt ở root)
+├── CONTRIBUTING.md                  # Quy ước làm việc nhóm & quản lý nhánh Git
+├── docker-compose.yml               # Cấu hình khởi chạy PostgreSQL 16 bằng Docker
+├── README.md                        # Tổng quan dự án & hướng dẫn cài đặt
 ├── memory-bank/                     # Bộ nhớ ngữ cảnh đầy đủ của dự án
 │   ├── productContext.md            # Quy tắc nghiệp vụ cốt lõi, 19 FR & Tham số thời gian
 │   ├── systemPatterns.md            # Kiến trúc 3 lớp, Design Patterns & 11 NFR

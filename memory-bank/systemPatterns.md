@@ -41,7 +41,7 @@ await this.prisma.$transaction(async (tx) => {
 
 ### 3.3. Mẫu Thiết kế Adapter cho Bản đồ (`CustomMapView` - `NFR-10`)
 - Phía Frontend đóng gói toàn bộ thư viện **Leaflet** và dịch vụ tìm kiếm địa chỉ (**Goong Maps API** hoặc **Nominatim**) vào bên trong component duy nhất `src/components/map/CustomMapView.tsx`.
-- Các trang `CreateSessionPage`, `SearchSessionPage`, `SessionDetailPage` chỉ giao tiếp với `CustomMapView` qua Props chuẩn hóa:
+- Các trang `CreateSessionPage`, `SearchSessionsPage`, `SessionDetailPage` chỉ giao tiếp với `CustomMapView` qua Props chuẩn hóa:
   - Input: `center: { lat: number; lng: number }`, `markers: MapMarker[]`, `radiusKm?: number`.
   - Output: `onLocationSelect?: (location: { lat: number; lng: number; address: string }) => void`.
 

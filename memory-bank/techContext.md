@@ -14,7 +14,7 @@
 | **Bản đồ (Map)** | Leaflet + `react-leaflet` + Nominatim / Goong | Leaflet `^1.9.x` | Hiển thị bản đồ, chọn ghim sân và tìm kiếm địa chỉ thông qua `CustomMapView` Adapter. |
 | **QR & Camera** | `html5-qrcode` + `qrcode.react` | `^2.3.x` | Sinh mã QR đặt chỗ cho Guest và quét QR trực tiếp bằng camera trên máy Host. |
 | **Backend Core** | Node.js + NestJS + TypeScript | Node `>=20 LTS`, NestJS `^10.x` | Xây dựng RESTful API theo kiến trúc phân tầng 3 lớp. |
-| **Database & ORM** | PostgreSQL + Prisma ORM | PostgreSQL `15/16`, Prisma `^5.x` | Lưu trữ dữ liệu quan hệ, xử lý Interactive Transactions và truy vấn Haversine SQL. |
+| **Database & ORM** | PostgreSQL + Prisma ORM | PostgreSQL `16`, Prisma `^5.x` | Lưu trữ dữ liệu quan hệ, xử lý Interactive Transactions và truy vấn Haversine SQL. |
 | **Auth & Security** | `@nestjs/jwt`, `passport-jwt`, `bcrypt` | Chuẩn NestJS `^10.x` | Xác thực Access Token, phân quyền `RolesGuard` và băm mật khẩu người dùng. |
 | **Background Jobs** | `@nestjs/schedule` | `^4.x` | Chạy Cronjob tự động giải ngân tiền tạm giữ (Escrow) và mở khóa tài khoản hết hạn phạt. |
 | **API Docs & Validation** | `@nestjs/swagger`, `class-validator`, `class-transformer` | Chuẩn NestJS `^10.x` | Kiểm tra dữ liệu đầu vào DTO và tự động sinh giao diện tài liệu Swagger UI. |

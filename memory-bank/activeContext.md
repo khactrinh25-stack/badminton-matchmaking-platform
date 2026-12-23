@@ -1,23 +1,23 @@
 # ACTIVE CONTEXT — Trạng thái Làm việc Hiện tại
 
-**Cập nhật lần cuối:** 2026-12-19
-**Giai đoạn hiện tại:** Đang triển khai **Milestone 4** trên nhánh `feat/phone-visibility-and-goong-map` (chưa commit):
+**Cập nhật lần cuối:** 2026-12-23
+**Giai đoạn hiện tại:** Đã hoàn thành và gộp vào `main` toàn bộ Milestone 1–3 (bao gồm PR #6 `feat/host-cancel-wallet-withdrawal`) và phần đầu **Milestone 4** (PR #7 & PR #8 `feat/phone-visibility-and-goong-map` gồm `FR-08`, `FR-13`, `FR-14`). Đang thực hiện đồng bộ tài liệu trên nhánh `docs/sync-memory-bank-and-readme`:
 - **Chuyển nhà cung cấp bản đồ sang Goong Maps:** Đã cập nhật `VITE_MAP_PROVIDER=goong` trong `frontend/.env` (giữ nguyên `VITE_GOONG_API_KEY` do người dùng cấu hình). `CustomMapView.tsx` đã có sẵn luồng `AutoComplete`, `Place/Detail` và `Geocode` của Goong.
-- **Lượt 1 Milestone 4 (`FR-08`, `NFR-05`) — Ẩn/hiện SĐT liên lạc đúng 30 phút trước giờ bắt đầu:**
+- **Lượt 1 Milestone 4 (`FR-08`, `NFR-05`) — Ẩn/hiện SĐT liên lạc đúng 30 phút trước giờ bắt đầu (đã merge PR #7):**
   - Backend: `BookingsService.getMyBookings()` trả thêm trường `is_phone_unlocked` theo đúng điều kiện `CONFIRMED`/`CHECKED_IN` trong khung `[start_time - 30m, end_time]`. `SessionsService.getSessionDetail()` giữ nguyên logic che/mở khóa cho Host, Admin, chính chủ và Guest đã xác nhận.
   - Frontend: `MyBookingsPage.tsx` hiển thị SĐT Host dạng che hoặc nút gọi `<a href="tel:...">` khi `is_phone_unlocked === true`; `SessionDetailPage.tsx` bổ sung kiểm tra an toàn `!phone.includes('*')`, cho phép `ADMIN` mở khóa liên hệ Host, và render `<a href="tel:...">` cho SĐT người tham gia khi Backend trả về số thật.
-- **Lượt 2 Milestone 4 (`FR-13`, `FR-14`, `NFR-04`) — Mã QR đặt chỗ của Guest & Host quét QR điểm danh bằng camera trực tiếp:**
+- **Lượt 2 Milestone 4 (`FR-13`, `FR-14`, `NFR-04`) — Mã QR đặt chỗ của Guest & Host quét QR điểm danh bằng camera trực tiếp (đã merge PR #8):**
   - Backend: Bổ sung `POST /api/bookings/:id/check-in` (`BookingsController` + `BookingsService.checkInBooking`) bọc trong `prisma.$transaction` với `updateMany` claim chống quét trùng; chỉ cho phép Host của buổi đánh điểm danh đơn `CONFIRMED` trong khung `[start_time - 30 phút, end_time]`; trả đầy đủ mã lỗi `BOOKING_NOT_FOUND`, `BOOKING_NOT_HOST`, `ALREADY_CHECKED_IN`, `BOOKING_NOT_CHECKINABLE`, `CHECKIN_TOO_EARLY`, `CHECKIN_WINDOW_CLOSED`.
   - Frontend: Cài đặt `html5-qrcode` trong `frontend/`; tạo `HostQrScannerModal.tsx` dùng trực tiếp lớp `Html5Qrcode` với `{ facingMode: 'environment' }` (tuyệt đối không dùng `scanFile()` hay input tải ảnh); tích hợp nút **"Quét QR điểm danh"** trên `HostManageSessionPage.tsx`; nâng cấp `MyBookingsPage.tsx` hiển thị rõ mã QR `qr_payload`, modal phóng to mã QR và trạng thái `CHECKED_IN` kèm thời gian điểm danh.
 - **Cải thiện điều hướng Mobile-First (`AppLayout.tsx`):** Bổ sung tab **Đã đặt** (`/bookings`) tách riêng với **Kèo tôi tạo** (`/sessions/host`) trên Desktop; trên Mobile (`< md`) tách header gọn (`Logo` + `Hồ sơ` + `Đăng xuất`) và thêm **Bottom Navigation Bar** cố định đáy gồm 5 nút 1 chạm (`Tìm sân`, `Đã đặt`, `Tạo kèo`, `Quản lý`, `Ví`) có `env(safe-area-inset-bottom)` và padding đáy `pb-24` cho `<main>`.
-- Kiểm chứng: `npm run build` thành công ở cả `backend/` và `frontend/` (`BACKEND_EXIT=0 FRONTEND_EXIT=0`, frontend chỉ còn cảnh báo chunk > 500 kB cũ). Không đụng schema/migration; không commit, push hay merge.
+- **Đồng bộ tài liệu & cấu hình (`docs/sync-memory-bank-and-readme`):** Đã chuẩn hóa tên 4 tệp trong `memory-bank/` sang camelCase (`activeContext.md`, `productContext.md`, `systemPatterns.md`, `techContext.md`), tạo `frontend/.env.example`, thống nhất thang trình độ `1.0 – 4.0`, PostgreSQL `16`, phân biệt `BookingStatus.DISPUTED` / `DisputeStatus.PENDING_REVIEW`, loại bỏ nhãn `ESCROW_HELD`, và cập nhật `api-contracts.md` / `README.md` / `AGENTS.md` / `progress.md`.
 
 ## 1. Những Nội dung Đã Chốt & Hoàn thành
 - **Phân tích & Thiết kế Hệ thống Thông tin (Giai đoạn 1):**
   - Chuẩn hóa hệ thống thành **2 quy trình nghiệp vụ cốt lõi** (Nghiệp vụ 1: Tổ chức buổi đánh, Ghép trận GPS & Đặt giữ chỗ Escrow; Nghiệp vụ 2: Điểm danh QR hiện trường, Phân xử tranh chấp SOP & Quyết toán doanh thu).
   - Chốt 19 Yêu cầu Chức năng (`FR-01` -> `FR-19`), 11 Yêu cầu Phi chức năng (`NFR-01` -> `NFR-11`) và 10 Quy tắc Nghiệp vụ bất biến (`RULE-01` -> `RULE-10`).
 - **Hoàn thiện Toàn bộ 7 File Tài liệu cho AI Coding Agent:**
-  - `AGENTS.md`: Quy trình đọc/cập nhật ngữ cảnh, cấu trúc thư mục đầy đủ cho cả Backend và Frontend, cùng 6 quy tắc kỹ thuật bắt buộc.
+  - `AGENTS.md`: Quy trình đọc/cập nhật ngữ cảnh, cấu trúc thư mục đầy đủ cho cả Backend và Frontend, cùng 8 quy tắc kỹ thuật bắt buộc.
   - `memory-bank/productContext.md`, `memory-bank/systemPatterns.md`, `memory-bank/techContext.md`.
   - `memory-bank/data-model.md`: Chốt mô hình 6 thực thể (`User`, `Session`, `Booking`, `WalletTransaction`, `Dispute`, `WithdrawalRequest`), thang đo trình độ `Float` (`1.0` - `4.0`, 7 cấp độ), toàn bộ bộ giá trị Enum và mã nguồn chuẩn `schema.prisma`.
   - `memory-bank/api-contracts.md`: Chốt danh mục đầy đủ RESTful API endpoints, JSON Request/Response, cơ chế giữ chỗ 10 phút, thanh toán độc lập `WALLET` / `GATEWAY`, ngưỡng GPS 200m khi tranh chấp và khóa Escrow theo từng đơn đặt chỗ.
@@ -43,8 +43,11 @@
 - **Memory Bank:** `memory-bank/progress.md` (đánh dấu `[x]` dòng `FR-08`/`NFR-05` và `FR-13`/`FR-14`/`NFR-04`), `memory-bank/activeContext.md` (trạng thái mới nhất).
 
 ## 4. Trọng tâm Công việc Tiếp theo (Next Steps)
-1. ~~Backend: Logic đặt vị trí bọc trong `prisma.$transaction` chống Race Condition + Cronjob hủy đơn `PENDING_PAYMENT` quá 10 phút~~ *(Đã hoàn thành)*.
+1. ~~Backend: Logic đặt vị trí bọc trong `prisma.$transaction` chống Race Condition + Cronjob hủy đơn `PENDING_PAYMENT` quá 10 phút~~ *(Đã hoàn thành & merge vào `main`)*.
 2. ~~Backend + Frontend: Tích hợp tạo mã QR thanh toán PayOS/VNPay Sandbox + Endpoint nhận Webhook (`FR-10`, `NFR-02`) + Nút giả lập thanh toán cho môi trường Dev~~ *(Đã hoàn thành ở chế độ fallback mock; webhook thật trả 503 khi chưa có khóa)*.
-3. ~~Backend + Frontend: Chức năng Guest hủy đặt chỗ tự động tính tiền hoàn (100% / 50% / 0%) theo 30 phút ân hạn và gói hủy (`FR-11`)~~ *(Đã hoàn thành)*.
-4. ~~Backend + Frontend: Host hủy buổi đánh trước 2 tiếng (`FR-07`) và Quản lý số dư / Yêu cầu rút tiền (`FR-12`)~~ *(Đã hoàn thành cả 2 lượt; build xanh cả backend/frontend)*.
-5. **Hiện tại:** Đã kiểm thử thực tế đạt 100% (API + UI `/wallet`, `/sessions/host`); commit theo Conventional Commits rồi push nhánh `feat/host-cancel-wallet-withdrawal`; **không merge**. Tiếp theo là Milestone 4 (`FR-08`, `FR-13` → `FR-19`).
+3. ~~Backend + Frontend: Chức năng Guest hủy đặt chỗ tự động tính tiền hoàn (100% / 50% / 0%) theo 30 phút ân hạn và gói hủy (`FR-11`)~~ *(Đã hoàn thành & merge vào `main`)*.
+4. ~~Backend + Frontend: Host hủy buổi đánh trước 2 tiếng (`FR-07`) và Quản lý số dư / Yêu cầu rút tiền (`FR-12`)~~ *(Đã hoàn thành & merge PR #6 vào `main`)*.
+5. ~~Backend + Frontend: Ẩn/hiện SĐT liên lạc 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`), mã QR đặt chỗ của Guest (`FR-13`) và Host quét QR điểm danh bằng camera trực tiếp (`FR-14`, `NFR-04`)~~ *(Đã hoàn thành & merge PR #7, #8 vào `main`)*.
+6. **Hiện tại (Milestone 4 còn lại):**
+   - Triển khai chức năng gửi báo cáo sự cố hiện trường & phản hồi đối chứng (`FR-15`: GPS + Server Timestamp + Ảnh chụp camera sau đẩy lên Cloudinary).
+   - Triển khai trang quản trị Admin (`FR-16` → `FR-19`: phân xử tranh chấp theo 3 phán quyết SOP, cộng gậy phạt Strike & khóa 14 ngày, duyệt rút tiền, và Cronjob giải ngân tự động).
