@@ -26,7 +26,7 @@ Hệ thống sử dụng 2 nhóm quyền (`Role`) trong bảng `User`:
 | **RULE-05** | Nghiệp vụ 1 | Khóa gói hủy khi tạo Session | Theo `start_time - now` | Khi Host tạo buổi đánh, tự động khóa (không cho chọn) gói hủy nào có mốc hoàn 100% lớn hơn khoảng thời gian từ lúc tạo đến `start_time`. |
 | **RULE-06** | Nghiệp vụ 1 | Host hủy hợp lệ do thiếu người | Cách `start_time >= 2h` & `booked_slots < min_players` | Cho phép Host hủy buổi đánh mà không bị phạt Strike; hệ thống hoàn **100%** tiền từ Escrow về số dư khả dụng của tất cả Guest đã đặt. |
 | **RULE-07** | Nghiệp vụ 2 | Mở khóa SĐT liên lạc & Check-in | Từ `start_time - 30 phút` đến `end_time` | Hiển thị SĐT thật của Host và Guest dưới dạng `<a href="tel:...">`; mở chức năng quét QR điểm danh. Trước mốc này, SĐT bị che (`090****123`). |
-| **RULE-08** | Nghiệp vụ 2 | Cửa sổ Báo cáo tranh chấp & Giải ngân tự động | **2 giờ** sau `end_time` | Cho phép gửi Báo cáo sự cố từ `start_time - 15 phút` đến `end_time + 2 giờ`. Sau `end_time + 2 giờ`, nếu đơn không ở trạng thái `PENDING_REVIEW`, Cronjob tự động giải ngân 100% từ Escrow vào số dư khả dụng của Host. |
+| **RULE-08** | Nghiệp vụ 2 | Cửa sổ Báo cáo tranh chấp & Giải ngân tự động | **2 giờ** sau `end_time` | Cho phép gửi Báo cáo sự cố từ `start_time - 15 phút` đến `end_time + 2 giờ`. Sau `end_time + 2 giờ`, nếu đơn `Booking` không ở trạng thái `DISPUTED` (hồ sơ `Dispute` tương ứng đang `PENDING_REVIEW`), Cronjob tự động giải ngân 100% từ Escrow vào số dư khả dụng của Host. |
 | **RULE-09** | Nghiệp vụ 2 | Quy trình SOP phân xử tranh chấp của Admin (SLA 24-48h) | 3 phán quyết cố định | 1. `RESOLVED_GUEST_WIN`: Tỷ lệ check-in buổi đánh = 0%, Guest có GPS & ảnh hợp lệ, Host không có bằng chứng -> Hoàn 100% Guest, **Host +1 vi phạm**.<br>2. `RESOLVED_HOST_WIN`: Tỷ lệ check-in >= 50%, hoặc GPS/thời gian của Guest sai, hoặc Host có ảnh trận đấu đúng sân -> Giải ngân 100% Host, **Guest khiếu nại sai +1 vi phạm**.<br>3. `RESOLVED_SPLIT`: Cả 2 bên đều có GPS & ảnh hợp lệ đầu giờ nhưng không gặp nhau -> Hoàn 50% Guest, Giải ngân 50% Host, **0 vi phạm**. |
 | **RULE-10** | Nghiệp vụ 2 | Chế tài xử phạt tự động (Strike System) | Đủ **2 lần vi phạm** -> Khóa **14 ngày** | Khi `violation_count >= 2` -> Đặt `is_locked = true` và `locked_until = now + 14 days`. Tài khoản bị khóa bị chặn quyền tạo Session mới và đặt Booking mới. Sau 14 ngày, Cronjob tự động mở khóa (`is_locked = false`, `violation_count = 0`). |
 
@@ -46,14 +46,14 @@ Hệ thống sử dụng 2 nhóm quyền (`Role`) trong bảng `User`:
 
 ### Phân hệ 3: Đặt chỗ, Thanh toán Tạm giữ & Số dư (`bookings`, `wallets`, `webhooks` — Kết nối Nghiệp vụ 1 & 2)
 - **FR-09:** Đặt vị trí theo cơ chế *First-come, First-served* bọc trong `prisma.$transaction` để kiểm soát đồng thời.
-- **FR-10:** Thanh toán 100% qua mã QR PayOS/VNPay Sandbox (hoặc trừ số dư khả dụng); xác nhận qua Webhook để khóa chỗ (`CONFIRMED`) và đưa tiền vào trạng thái tạm giữ (`ESCROW_HELD`). Hỗ trợ nút giả lập Webhook trên môi trường Dev/Demo.
+- **FR-10:** Thanh toán 100% qua mã QR PayOS/VNPay Sandbox (hoặc trừ số dư khả dụng); xác nhận qua Webhook để khóa chỗ (`Booking.status = CONFIRMED`) và đưa tiền vào quỹ tạm giữ Escrow. Hỗ trợ nút giả lập Webhook trên môi trường Dev/Demo.
 - **FR-11:** Guest hủy đặt chỗ và tự động hoàn tiền (100%, 50%, hoặc 0%) vào số dư khả dụng theo `RULE-01` đến `RULE-04`, trả lại chỗ trống cho buổi đánh.
 - **FR-12:** Xem số dư tạm giữ, số dư khả dụng, lịch sử dòng tiền và gửi yêu cầu rút tiền (`WithdrawalRequest`).
 
 ### Phân hệ 4: Điểm danh QR & Báo cáo Tranh chấp Hiện trường (`check-in`, `disputes` — Thuộc Nghiệp vụ 2)
 - **FR-13:** Hiển thị mã QR tĩnh chứa `booking_id` trên màn hình của Guest.
 - **FR-14:** Host quét mã QR trực tiếp bằng camera trình duyệt (`html5-qrcode`, khóa tải ảnh từ thư viện) để chuyển trạng thái sang `CHECKED_IN`.
-- **FR-15:** Gửi báo cáo sự cố hiện trường: bắt buộc thu thập đồng thời **Tọa độ GPS + Server Timestamp + Ảnh chụp trực tiếp từ camera sau (`capture="environment"`)** đẩy lên Cloudinary; khóa giao dịch sang `PENDING_REVIEW`.
+- **FR-15:** Gửi báo cáo sự cố hiện trường: bắt buộc thu thập đồng thời **Tọa độ GPS + Server Timestamp + Ảnh chụp trực tiếp từ camera sau (`capture="environment"`)** đẩy lên Cloudinary; chuyển trạng thái đơn `Booking` sang `DISPUTED` và khởi tạo hồ sơ `Dispute` với trạng thái `PENDING_REVIEW`.
 
 ### Phân hệ 5: Quản trị, Phân xử SOP & Tiến trình Tự động (`admin`, `jobs` — Thuộc Nghiệp vụ 2)
 - **FR-16:** Admin xem bằng chứng (GPS, Timestamp, Ảnh Cloudinary, tỷ lệ `% check-in` của buổi đánh) và chọn 1 trong 3 phán quyết SOP (`RESOLVED_GUEST_WIN`, `RESOLVED_HOST_WIN`, `RESOLVED_SPLIT`).

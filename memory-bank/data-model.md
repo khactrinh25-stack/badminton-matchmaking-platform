@@ -1,7 +1,7 @@
 # DATA MODEL — Thiết kế Cơ sở Dữ liệu & Prisma Schema
 
 **Dự án:** Hệ thống Ghép trận Cầu lông Vãng lai (Badminton Matchmaking Platform)  
-**Hệ quản trị CSDL:** PostgreSQL 15/16 + Prisma ORM
+**Hệ quản trị CSDL:** PostgreSQL 16 + Prisma ORM
 
 ## 1. Sơ đồ Quan hệ Thực thể Tổng quát (ERD Overview)
 

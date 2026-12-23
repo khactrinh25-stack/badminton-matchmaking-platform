@@ -9,7 +9,7 @@ Nền tảng Web App kết nối trực tiếp chủ sân/chủ kèo (**Host**) 
 Hệ thống được thiết kế xoay quanh **2 quy trình nghiệp vụ nối tiếp nhau**:
 
 1. **Nghiệp vụ 1 — Tổ chức buổi đánh, Ghép trận GPS & Đặt giữ chỗ Tạm giữ (Pre-match):**
-   - **Tạo & Tìm sân theo bán kính GPS:** Host khởi tạo buổi đánh với tọa độ bản đồ chuẩn xác, khung giờ, khoảng trình độ (`1.0` – `5.0`) và chọn 1 trong 3 gói chính sách hủy cố định (`FLEXIBLE_6H`, `MODERATE_12H`, `STRICT_24H`). Guest tìm kiếm các buổi đánh xung quanh theo bán kính thực tế tính bằng công thức lượng giác cầu **Haversine** trực tiếp trên PostgreSQL.
+   - **Tạo & Tìm sân theo bán kính GPS:** Host khởi tạo buổi đánh với tọa độ bản đồ chuẩn xác, khung giờ, khoảng trình độ (`1.0` – `4.0`, 7 cấp độ) và chọn 1 trong 3 gói chính sách hủy cố định (`FLEXIBLE_6H`, `MODERATE_12H`, `STRICT_24H`). Guest tìm kiếm các buổi đánh xung quanh theo bán kính thực tế tính bằng công thức lượng giác cầu **Haversine** trực tiếp trên PostgreSQL.
    - **Đặt chỗ nguyên tử & Thanh toán Escrow:** Cơ chế *First-come, First-served* được bọc trong `prisma.$transaction` để chống tuyệt đối lỗi đặt trùng chỗ cuối cùng (Overbooking = 0%). Tiền thanh toán qua mã QR (PayOS/VNPay) hoặc số dư khả dụng được khóa vào quỹ tạm giữ trung gian.
    - **Tự động hóa hủy lịch & hoàn tiền:** Áp dụng quy tắc 30 phút ân hạn mặc định (*Cooling-off Period*) hoặc đối chiếu tự động mốc thời gian của gói hủy để hoàn tiền (`100%`, `50%`, hoặc `0%`) về số dư khả dụng của người chơi.
 
@@ -43,7 +43,9 @@ Hệ thống được xây dựng theo kiến trúc **Decoupled Client-Server** 
 ```text
 badminton-matchmaking/
 ├── AGENTS.md                        # Quy tắc kiến trúc & hướng dẫn chuẩn cho AI Coding Agent
+├── CONTRIBUTING.md                  # Quy ước nhánh Git, Conventional Commits & Pull Request
 ├── docker-compose.yml               # Cấu hình khởi chạy PostgreSQL 16 bằng Docker
+├── README.md                        # Tổng quan dự án & hướng dẫn cài đặt, khởi chạy
 ├── memory-bank/                     # Bộ tài liệu Phân tích, Thiết kế Hệ thống & Đặc tả kỹ thuật
 │   ├── productContext.md            # Nghiệp vụ cốt lõi, 19 Functional Requirements & 10 Business Rules
 │   ├── systemPatterns.md            # Kiến trúc 3 lớp, Design Patterns & 11 Non-Functional Requirements
@@ -105,6 +107,8 @@ npx prisma db seed
 npm run start:dev
 ```
 > **Tài liệu API (Swagger UI):** Sau khi Backend khởi chạy, truy cập `http://localhost:3000/api/docs` để xem và kiểm thử trực tiếp các endpoint.
+>
+> **Lưu ý thanh toán ở môi trường Dev/Demo:** Khi chưa cấu hình khóa PayOS/VNPay thật, hệ thống hỗ trợ chế độ giả lập thanh toán với `ENABLE_MOCK_PAYMENT="true"` (`qr_code_url` trả về `booking.id`, `checkout_url = null`); webhook thật `/api/webhooks/payment` sẽ trả mã `503 PAYMENT_GATEWAY_NOT_CONFIGURED`.
 
 ### 4. Cài đặt và Chạy Frontend (React + Vite)
 Mở một cửa sổ dòng lệnh mới tại thư mục gốc của dự án:

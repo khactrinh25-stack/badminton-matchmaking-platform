@@ -230,7 +230,7 @@
   2. Kiểm tra `session.booked_slots + slots_count <= session.max_players` (nếu không đủ trả về `409 Conflict` `INSUFFICIENT_SLOTS`).
   3. Cộng `booked_slots += slots_count` (nếu bằng `max_players`, cập nhật `session.status = 'FULL'`).
   4. Nếu `payment_method === 'WALLET'`: Kiểm tra `available_balance >= total_amount`, trừ `available_balance`, ghi `WalletTransaction` (`BOOKING_PAYMENT_WALLET`), tạo `Booking` với `status = 'CONFIRMED'`, `paid_at = now`.
-  5. Nếu `payment_method === 'GATEWAY'`: Tạo `Booking` với `status = 'PENDING_PAYMENT'`, `expires_at = now + 10m`, gọi API PayOS/VNPay lấy `checkout_url` & `qr_code_string`.
+  5. Nếu `payment_method === 'GATEWAY'`: Tạo `Booking` với `status = 'PENDING_PAYMENT'`, `expires_at = now + 10m`, gọi API PayOS/VNPay lấy `checkout_url` & `qr_code_url` (ở chế độ Demo khi chưa có khóa cổng thanh toán: `qr_code_url = booking.id`, `checkout_url = null`).
 - **Response (`201 Created`):**
   ```json
   {
@@ -251,7 +251,7 @@
   ```
 
 ### 4.2. Webhook Xác nhận Thanh toán & Endpoint Giả lập Dev (`FR-10`, `NFR-02`)
-- **Endpoint Thật:** `POST /api/webhooks/payment` | **Auth:** Public (xác thực chữ ký PayOS/VNPay)
+- **Endpoint Thật:** `POST /api/webhooks/payment` | **Auth:** Public (xác thực chữ ký PayOS/VNPay; trả `503 PAYMENT_GATEWAY_NOT_CONFIGURED` nếu chưa cấu hình khóa cổng thanh toán)
 - **Endpoint Giả lập Demo:** `POST /api/webhooks/mock-pay/:bookingId` | **Auth:** `USER` (chỉ bật khi `ENABLE_MOCK_PAYMENT=true`)
 - **Xử lý Idempotent Transaction:**
   1. Nếu `booking.status !== 'PENDING_PAYMENT'` hoặc `external_ref_id` đã tồn tại trong `WalletTransaction` -> trả về `200 OK` ngay lập tức.
@@ -261,7 +261,7 @@
 
 ### 4.3. Danh sách đơn đặt chỗ của tôi (Guest Bookings & Mã QR) (`FR-13`)
 - **Endpoint:** `GET /api/bookings/my-bookings` | **Auth:** `USER`
-- **Response (`200 OK`):** Danh sách `Booking` kèm thông tin `Session`, SĐT của Host (tự động mở khóa nếu nằm trong `[start_time - 30m, end_time]`), và chuỗi `qr_payload` (chính là `booking.id`) để Frontend render mã QR qua `qrcode.react`.
+- **Response (`200 OK`):** Danh sách `Booking` kèm thông tin `Session`, SĐT của Host (tự động mở khóa nếu nằm trong `[start_time - 30m, end_time]`), cờ boolean `is_phone_unlocked`, và chuỗi `qr_payload` (chính là `booking.id`) để Frontend render mã QR qua `qrcode.react`.
 
 ### 4.4. Guest hủy đặt chỗ & Hoàn tiền tự động (`FR-11`)
 - **Endpoint:** `POST /api/bookings/:id/cancel` | **Auth:** `USER` (chỉ Guest sở hữu đơn)
@@ -323,6 +323,7 @@
 
 ### 6.1. Xem lịch sử biến động số dư & Số dư tạm giữ (`FR-12`)
 - **Endpoint:** `GET /api/wallets/summary` | **Auth:** `USER`
+- **Lưu ý tính `escrow_held_amount`:** Dùng một truy vấn `booking.aggregate` với `status IN ('CONFIRMED', 'CHECKED_IN', 'DISPUTED')` và `OR: [{ guest_id: userId }, { session: { host_id: userId } }]` để mỗi đơn `Booking` chỉ được cộng đúng 1 lần dù người dùng vừa là Guest vừa là Host.
 - **Response (`200 OK`):**
   ```json
   {

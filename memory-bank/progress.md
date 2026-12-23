@@ -26,10 +26,10 @@
 - [x] Backend: Logic đặt vị trí bọc trong `prisma.$transaction` chống Race Condition + Cronjob hủy đơn `PENDING_PAYMENT` quá 10 phút (`FR-09`, `NFR-01`).
 - [x] Backend + Frontend: Tích hợp tạo mã QR thanh toán PayOS/VNPay Sandbox + Endpoint nhận Webhook (`FR-10`, `NFR-02`) + Nút giả lập thanh toán cho môi trường Dev.
 - [x] Backend + Frontend: Chức năng Guest hủy đặt chỗ tự động tính tiền hoàn (100% / 50% / 0%) theo 30 phút ân hạn (Cooling-off) và gói hủy của buổi đánh (`FR-11`).
-- [x] Backend + Frontend: Chức năng Host hủy buổi đánh trước 2 tiếng khi chưa đủ người tối thiểu (`FR-07`) và Quản lý số dư / Yêu cầu rút tiền (`FR-12`). *(Hoàn thành Lượt 1 + Lượt 2 trên nhánh `feat/host-cancel-wallet-withdrawal`; đã kiểm thử thực tế đạt 100%, chờ commit.)*
+- [x] Backend + Frontend: Chức năng Host hủy buổi đánh trước 2 tiếng khi chưa đủ người tối thiểu (`FR-07`) và Quản lý số dư / Yêu cầu rút tiền (`FR-12`). *(Đã hoàn thành và gộp PR #6 vào `main`.)*
 
 ## Giai đoạn 5: Nghiệp vụ 2 — Điểm danh QR, Báo cáo Hiện trường & Phân xử SOP (Milestone 4)
-- [x] Backend + Frontend: Logic ẩn/hiện SĐT liên lạc (`<a href="tel:...">`) đúng 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`). *(Đã hoàn thành trên nhánh `feat/phone-visibility-and-goong-map`; đồng thời chuyển `VITE_MAP_PROVIDER=goong` trong `frontend/.env`.)*
-- [x] Frontend + Backend: Hiển thị mã QR đặt chỗ của Guest (`FR-13`) và màn hình Host quét QR bằng luồng camera trực tiếp trên `html5-qrcode` (`FR-14`, `NFR-04`). *(Đã hoàn thành trên nhánh `feat/phone-visibility-and-goong-map`; `npm run build` xanh cả `backend/` và `frontend/`.)*
+- [x] Backend + Frontend: Logic ẩn/hiện SĐT liên lạc (`<a href="tel:...">`) đúng 30 phút trước giờ bắt đầu (`FR-08`, `NFR-05`). *(Đã hoàn thành và gộp PR #7 vào `main`; đồng thời chuyển `VITE_MAP_PROVIDER=goong` trong `frontend/.env`.)*
+- [x] Frontend + Backend: Hiển thị mã QR đặt chỗ của Guest (`FR-13`) và màn hình Host quét QR bằng luồng camera trực tiếp trên `html5-qrcode` (`FR-14`, `NFR-04`). *(Đã hoàn thành và gộp PR #8 vào `main`.)*
 - [ ] Frontend + Backend: Chức năng gửi Báo cáo sự cố hiện trường & Phản hồi đối chứng thu thập đồng thời GPS + Server Timestamp + Ảnh chụp camera sau (`capture="environment"`) đẩy lên Cloudinary (`FR-15`).
 - [ ] Backend + Frontend (Admin): Trang quản trị phân xử tranh chấp theo 3 phán quyết SOP (`FR-16`), cộng gậy phạt Strike & khóa tài khoản 14 ngày (`FR-19`), duyệt rút tiền (`FR-17`) và Cronjob giải ngân tự động (`FR-18`).
